@@ -36,20 +36,20 @@ async function parsePDF(buffer) {
   if (!pdfjsLib) {
     await initPdfJs();
   }
-  
+
   const uint8Array = new Uint8Array(buffer);
   const loadingTask = pdfjsLib.getDocument({ data: uint8Array });
   const pdf = await loadingTask.promise;
-  
+
   let fullText = '';
-  
+
   for (let i = 1; i <= pdf.numPages; i++) {
     const page = await pdf.getPage(i);
     const textContent = await page.getTextContent();
     const pageText = textContent.items.map(item => item.str).join(' ');
     fullText += pageText + ' ';
   }
-  
+
   return fullText;
 }
 
@@ -79,7 +79,7 @@ app.post('/api/parse-file', async (req, res) => {
 
     // Clean up the text
     text = cleanText(text);
-    
+
     if (!text || text.length < 10) {
       return res.status(400).json({ error: 'Could not extract text from file' });
     }
@@ -96,7 +96,7 @@ app.post('/api/parse-file', async (req, res) => {
 app.post('/api/parse-url', async (req, res) => {
   try {
     const { url } = req.body;
-    
+
     if (!url) {
       return res.status(400).json({ error: 'No URL provided' });
     }
@@ -115,7 +115,7 @@ app.post('/api/parse-url', async (req, res) => {
 
     // Try to find the main content
     let text = '';
-    
+
     // Common article selectors
     const selectors = [
       'article',
