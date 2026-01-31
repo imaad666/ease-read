@@ -53,20 +53,26 @@ export default function WordDisplay({ word, currentIndex, totalWords }) {
 
         {/* The word */}
         <div
-          className="font-mono text-5xl sm:text-6xl md:text-7xl font-medium tracking-wide"
-          style={{ fontFamily: "'JetBrains Mono', monospace" }}
+          className="font-mono text-5xl sm:text-6xl md:text-7xl tracking-wide"
+          style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 400 }}
         >
           {/* Position the word so focal character is always centered */}
-          <span className="inline-flex">
+          <span className="inline-flex items-baseline">
             <span
-              className="text-zinc-500 text-right"
-              style={{ minWidth: '2.5ch' }}
+              className="text-zinc-400 text-right"
+              style={{ minWidth: '2.5ch', fontWeight: 400 }}
             >
               {before}
             </span>
-            <span className="text-ease-red">{focal}</span>
             <span
-              className="text-zinc-500 text-left"
+              className="text-ease-red text-left align-baseline"
+              style={{ fontWeight: 800, fontSize: '1.15em' }}
+            >
+              {focal}
+            </span>
+            <span
+              className="text-zinc-400 text-left"
+              style={{ fontWeight: 400 }}
             >
               {after}
             </span>
