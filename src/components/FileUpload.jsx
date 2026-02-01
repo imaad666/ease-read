@@ -28,12 +28,20 @@ export default function FileUpload({ onTextLoaded, setIsLoading, setError }) {
     setError('')
 
     try {
-      const formData = new FormData()
-      formData.append('file', file)
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => {
+          const result = reader.result
+          resolve(result.includes(',') ? result.split(',')[1] : result)
+        }
+        reader.onerror = reject
+        reader.readAsDataURL(file)
+      })
 
       const response = await fetch('/api/parse-file', {
         method: 'POST',
-        body: formData
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ file: base64, filename: file.name })
       })
 
       const data = await response.json()

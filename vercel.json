@@ -1,0 +1,21 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "framework": null,
+  "rewrites": [
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "functions": {
+    "api/parse-file.js": {
+      "maxDuration": 30,
+      "memory": 1024
+    },
+    "api/parse-url.js": {
+      "maxDuration": 15,
+      "memory": 256
+    }
+  }
+}
