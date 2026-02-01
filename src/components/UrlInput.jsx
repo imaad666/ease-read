@@ -26,7 +26,13 @@ export default function UrlInput({ onTextLoaded, setIsLoading, setError }) {
         body: JSON.stringify({ url })
       })
 
-      const data = await response.json()
+      const text = await response.text()
+      let data
+      try {
+        data = JSON.parse(text)
+      } catch {
+        throw new Error(response.ok ? 'Invalid response from server' : 'Server error — URL fetching may not be available on this host.')
+      }
 
       if (!response.ok) {
         throw new Error(data.error || 'Failed to fetch URL')

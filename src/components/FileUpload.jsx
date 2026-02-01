@@ -44,7 +44,13 @@ export default function FileUpload({ onTextLoaded, setIsLoading, setError }) {
         body: JSON.stringify({ file: base64, filename: file.name })
       })
 
-      const data = await response.json()
+      const text = await response.text()
+      let data
+      try {
+        data = JSON.parse(text)
+      } catch {
+        throw new Error(response.ok ? 'Invalid response from server' : 'Server error — file parsing may not be available on this host.')
+      }
 
       if (!response.ok) {
         throw new Error(data.error || 'Failed to parse file')
