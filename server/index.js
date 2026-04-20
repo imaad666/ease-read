@@ -53,31 +53,51 @@ async function parsePDF(buffer) {
   return fullText;
 }
 
+function getUploadedFile(req) {
+  if (req.files?.file?.data && req.files?.file?.name) {
+    return {
+      buffer: req.files.file.data,
+      filename: req.files.file.name,
+    };
+  }
+
+  const { file, filename } = req.body || {};
+  if (file && filename) {
+    return {
+      buffer: Buffer.from(file, 'base64'),
+      filename,
+    };
+  }
+
+  return null;
+}
+
 // Parse uploaded file (PDF, DOCX, TXT)
 app.post('/api/parse-file', async (req, res) => {
   try {
-    if (!req.files || !req.files.file) {
+    const uploadedFile = getUploadedFile(req);
+
+    if (!uploadedFile) {
       return res.status(400).json({ error: 'No file uploaded' });
     }
 
-    const file = req.files.file;
-    const filename = file.name.toLowerCase();
+    const { buffer, filename } = uploadedFile;
+    const normalizedFilename = filename.toLowerCase();
     let text = '';
 
-    console.log(`Processing file: ${filename}, size: ${file.data.length} bytes`);
+    console.log(`Processing file: ${normalizedFilename}, size: ${buffer.length} bytes`);
 
-    if (filename.endsWith('.pdf')) {
-      text = await parsePDF(file.data);
-    } else if (filename.endsWith('.docx') || filename.endsWith('.doc')) {
-      const result = await mammoth.extractRawText({ buffer: file.data });
+    if (normalizedFilename.endsWith('.pdf')) {
+      text = await parsePDF(buffer);
+    } else if (normalizedFilename.endsWith('.docx') || normalizedFilename.endsWith('.doc')) {
+      const result = await mammoth.extractRawText({ buffer });
       text = result.value;
-    } else if (filename.endsWith('.txt')) {
-      text = file.data.toString('utf-8');
+    } else if (normalizedFilename.endsWith('.txt')) {
+      text = buffer.toString('utf-8');
     } else {
       return res.status(400).json({ error: 'Unsupported file type. Please upload PDF, DOCX, or TXT.' });
     }
 
-    // Clean up the text
     text = cleanText(text);
 
     if (!text || text.length < 10) {
